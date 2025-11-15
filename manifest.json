@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Multi Tab Video Sync",
+  "version": "1.0",
+  "description": "複数タブの動画を1秒単位で同期シークする拡張",
+  "permissions": [
+    "scripting",
+    "tabs",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "seek-forward-1s": {
+      "suggested_key": {
+        "default": "Alt+Shift+Right"
+      },
+      "description": "全タブの動画を +1 秒"
+    },
+    "seek-backward-1s": {
+      "suggested_key": {
+        "default": "Alt+Shift+Left"
+      },
+      "description": "全タブの動画を -1 秒"
+    }
+  },
+  "action": {
+    "default_title": "Multi Tab Video Sync",
+    "default_popup": "popup.html"
+  }
+}
