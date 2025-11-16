@@ -60,10 +60,7 @@ async function loadVideoTabs() {
   const listEl = document.getElementById("tabs-list");
   listEl.textContent = "動画のあるタブを検索中...";
 
-  // 動画がありそうなタブをクエリ
-  const targetTabs = await chrome.tabs.query({
-    url: ["https://www.youtube.com/*", "https://live.nicovideo.jp/*"],
-  });
+  const targetTabs = await findTabsWithVideoElements();
 
   if (targetTabs.length === 0) {
     listEl.textContent = "対象の動画タブが見つかりません。";
@@ -75,8 +72,10 @@ async function loadVideoTabs() {
     syncStateChanged = true;
   }
 
-  // 最初のタブをマスターに設定（初回のみ）
-  if (!masterTabId && targetTabs.length > 0) {
+  const currentMasterIsValid = targetTabs.some((tab) => tab.id === masterTabId);
+
+  // マスターが未設定、または有効なタブから外れた場合は先頭のタブをマスターに設定
+  if (!currentMasterIsValid && targetTabs.length > 0) {
     masterTabId = targetTabs[0].id;
     syncStateChanged = true;
   }
@@ -131,6 +130,40 @@ async function loadVideoTabs() {
 
   // 生成した要素にイベントリスナーを設定
   addEventListenersToItems();
+}
+
+async function findTabsWithVideoElements() {
+  const allTabs = await chrome.tabs.query({});
+  const inspections = await Promise.all(
+    allTabs.map(async (tab) => {
+      const tabId = tab.id;
+      if (typeof tabId !== "number") {
+        return null;
+      }
+      const url = tab.url || "";
+      if (!url.startsWith("http")) {
+        return null;
+      }
+
+      try {
+        const response = await chrome.tabs.sendMessage(tabId, {
+          type: "getVideos",
+        });
+        if (
+          response &&
+          Array.isArray(response.videos) &&
+          response.videos.length
+        ) {
+          return tab;
+        }
+      } catch (error) {
+        console.warn(`Failed to inspect tab ${tabId} for videos:`, error);
+      }
+      return null;
+    }),
+  );
+
+  return inspections.filter(Boolean);
 }
 
 function addEventListenersToItems() {
@@ -208,10 +241,7 @@ function updateMasterAndOffsets() {
 async function hydrateStateFromStorage() {
   try {
     const stored = await chrome.storage.local.get(["masterTabId", "offsets"]);
-    if (
-      typeof stored.masterTabId === "number" ||
-      stored.masterTabId === null
-    ) {
+    if (typeof stored.masterTabId === "number" || stored.masterTabId === null) {
       masterTabId = stored.masterTabId;
     } else {
       masterTabId = DEFAULT_SYNC_STATE.masterTabId;

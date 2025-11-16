@@ -117,10 +117,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 
   const nextMaster =
     "masterTabId" in changes
-      ? changes.masterTabId.newValue ?? null
+      ? (changes.masterTabId.newValue ?? null)
       : undefined;
   const nextOffsets =
-    "offsets" in changes ? changes.offsets.newValue ?? {} : undefined;
+    "offsets" in changes ? (changes.offsets.newValue ?? {}) : undefined;
 
   if (typeof nextMaster === "undefined" && typeof nextOffsets === "undefined") {
     return;
@@ -181,7 +181,7 @@ async function controlMasterAndSync(action) {
     chrome.tabs
       .sendMessage(tabId, { type: "controlPlayback", action })
       .catch((e) => {
-        console.log(e)
+        console.log(e);
       });
   }
 }
