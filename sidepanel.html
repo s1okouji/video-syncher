@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Video Sync Side Panel</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        padding: 8px;
+        margin: 0;
+        min-width: 300px;
+      }
+      h3 {
+        margin: 4px 0 8px;
+      }
+      button {
+        padding: 6px 8px;
+        margin: 2px;
+      }
+      #tabs-list {
+        margin-top: 8px;
+        font-size: 12px;
+        line-height: 1.4;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      .video-item {
+        margin-bottom: 8px;
+        padding: 8px;
+        background: #f4f4f4;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+      }
+      .video-item.is-master {
+        background: #e6f7ff;
+        border-left: 5px solid #1890ff;
+      }
+      .tab-title {
+        font-weight: bold;
+      }
+      .tab-url {
+        font-size: 11px;
+        color: #555;
+        word-break: break-all;
+      }
+      .tab-controls {
+        margin-top: 6px;
+      }
+      .offset-controls {
+        display: flex;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .offset-controls input {
+        width: 40px;
+        margin: 0 4px;
+      }
+      .offset-controls select {
+        margin-right: 4px;
+      }
+      .offset-controls span {
+        margin-right: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>Video Sync</h3>
+
+    <!-- グローバルコントロール -->
+    <div>
+      <button id="play">▶ 再生</button>
+      <button id="pause">⏸ 一時停止</button>
+    </div>
+
+    <!-- タブ一覧 -->
+    <h4>同期対象タブ</h4>
+    <button id="refresh-tabs">🔄 更新</button>
+    <div id="tabs-list">読み込み中...</div>
+
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
